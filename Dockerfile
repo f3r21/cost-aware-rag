@@ -12,10 +12,11 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
 WORKDIR /app
 
-COPY pyproject.toml ./
-RUN uv sync --no-dev --frozen || uv sync --no-dev
-
+# uv sync builds the project package, which needs pyproject.toml's readme
+# (README.md), the lockfile (for --frozen) and the sources — copy all first.
+COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
+RUN uv sync --no-dev --frozen || uv sync --no-dev
 
 EXPOSE 8080
 
