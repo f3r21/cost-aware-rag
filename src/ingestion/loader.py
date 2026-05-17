@@ -1,10 +1,13 @@
 """PDF loading with metadata preservation."""
 
+import logging
 from collections.abc import Iterator
 from pathlib import Path
 
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
+
+logger = logging.getLogger(__name__)
 
 
 def load_pdf(path: Path) -> list[Document]:
@@ -18,6 +21,13 @@ def load_pdf(path: Path) -> list[Document]:
 
 
 def load_directory(directory: Path) -> Iterator[Document]:
-    """Yield all documents from PDFs in the given directory (non-recursive)."""
+    """Yield all documents from PDFs in the given directory (non-recursive).
+
+    A PDF that fails to parse (truncated, malformed) is skipped with a warning
+    so one bad file cannot abort ingestion of the whole corpus.
+    """
     for pdf in sorted(directory.glob("*.pdf")):
-        yield from load_pdf(pdf)
+        try:
+            yield from load_pdf(pdf)
+        except Exception as exc:  # noqa: BLE001 - one bad PDF must not abort ingest
+            logger.warning("skipping unreadable PDF %s: %s", pdf.name, exc)
