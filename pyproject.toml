@@ -1,0 +1,89 @@
+[project]
+name = "rag-langchain-qdrant-typesense"
+version = "0.1.0"
+description = "Production-style RAG with Qdrant + Typesense, dual embeddings, citations and RAGAS evaluation"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "Fernando Ramirez", email = "f3r21@icloud.com" }
+]
+dependencies = [
+    # Core
+    "langchain>=0.3.14",
+    "langchain-community>=0.3.0",
+    "langchain-core>=0.3.0",
+    "langchain-openai>=0.2.0",
+    "langchain-google-genai>=2.0.0",
+    "langchain-anthropic>=0.3.0",
+    "langchain-groq>=0.2.0",
+    "langchain-ollama>=0.2.0",
+    "langchain-qdrant>=0.2.0",
+    "langchain-huggingface>=0.1.0",
+
+    # Vector + lexical stores
+    "qdrant-client>=1.12.0",
+    "typesense>=0.21.0",
+
+    # Embeddings
+    "sentence-transformers>=3.0.0",
+    "FlagEmbedding>=1.3.0",
+
+    # Document ingestion
+    "pypdf>=5.0.0",
+    "unstructured[pdf]>=0.16.0",
+    "pdfplumber>=0.11.0",
+
+    # Evaluation
+    "ragas>=0.2.0",
+    "datasets>=3.0.0",
+
+    # API
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+
+    # Observability — Langfuse Cloud (v3+ server). The v2 SDK is incompatible
+    # with langchain 0.3+, so the v3+ SDK is required.
+    "langfuse>=3.0.0",
+
+    # Cache
+    "redis>=5.2.0",
+    "numpy>=2.1.0",
+
+    # Utils
+    "python-dotenv>=1.0.0",
+    "tenacity>=9.0.0",
+    "rich>=13.9.0",
+    "typer>=0.13.0",
+    "httpx>=0.28.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+    "mypy>=1.13.0",
+]
+
+[project.scripts]
+rag = "src.cli:app"
+
+[tool.uv]
+package = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "RUF"]
+ignore = ["E501"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]

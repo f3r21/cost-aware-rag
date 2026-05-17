@@ -1,0 +1,3 @@
+{"question": "¿Cuál es el aporte principal de PBScaler frente a HPA tradicional?", "ground_truth": ""}
+{"question": "¿Qué métricas usa PBScaler para tomar decisiones de autoescalado?", "ground_truth": ""}
+{"question": "¿Cómo modela el cold-start la extensión propuesta?", "ground_truth": ""}
