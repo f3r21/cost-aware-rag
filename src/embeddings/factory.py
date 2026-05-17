@@ -7,6 +7,24 @@ from langchain_core.embeddings import Embeddings
 from src.config import get_settings
 
 
+def _select_device() -> str:
+    """Pick the best available torch device: mps (Apple Silicon) > cuda > cpu.
+
+    Hardcoding 'mps' breaks on any non-Apple host (Linux VM, CI); this falls back
+    to cpu so the same image runs locally and in deployment.
+    """
+    try:
+        import torch
+
+        if torch.backends.mps.is_available():
+            return "mps"
+        if torch.cuda.is_available():
+            return "cuda"
+    except Exception:  # noqa: BLE001 - torch missing or probe failure → use CPU
+        pass
+    return "cpu"
+
+
 @lru_cache(maxsize=1)
 def get_embeddings() -> Embeddings:
     """Return the embedding model configured via EMBEDDING_BACKEND.
@@ -21,7 +39,7 @@ def get_embeddings() -> Embeddings:
 
         return HuggingFaceEmbeddings(
             model_name=s.local_embedding_model,
-            model_kwargs={"device": "mps"},
+            model_kwargs={"device": _select_device()},
             encode_kwargs={"normalize_embeddings": True},
         )
     if s.embedding_backend == "openai":
