@@ -24,7 +24,8 @@ services:
       - ./.docker-volumes/typesense:/data
     command: '--data-dir /data --api-key=xyz --enable-cors'
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8108/health"]
+      # The Typesense image has no curl/wget — use a bash TCP probe (it has bash).
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/8108' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
