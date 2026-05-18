@@ -6,7 +6,15 @@ Every response includes input/output tokens, USD spent and per-stage latency. Th
 
 The retrieval layer is dual-stack on purpose — dense (Qdrant) plus lexical+semantic hybrid (Typesense) — because answering *"which retrieval gives the best $/quality"* requires both backends actually wired in, not just mentioned.
 
-> **Live demo:** `http://<VM_IP>:8080` — _(URL added after deploy; see [Deployment](#deployment))_
+> **Live demo:** [`http://104.155.151.105:8080/health`](http://104.155.151.105:8080/health) — open. The `/ask` endpoint needs an `X-API-Key` header:
+>
+> ```bash
+> curl -X POST http://104.155.151.105:8080/ask \
+>   -H "Content-Type: application/json" -H "X-API-Key: <key>" \
+>   -d '{"question":"¿Qué es el cold-start en el autoescalado de microservicios?"}'
+> ```
+>
+> Deployed on a single GCE VM via docker-compose — see [Deployment](#deployment).
 
 ## Demo
 
