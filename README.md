@@ -6,15 +6,9 @@ Every response includes input/output tokens, USD spent and per-stage latency. Th
 
 The retrieval layer is dual-stack on purpose — dense (Qdrant) plus lexical+semantic hybrid (Typesense) — because answering *"which retrieval gives the best $/quality"* requires both backends actually wired in, not just mentioned.
 
-> **Live demo:** [`http://104.155.151.105:8080/health`](http://104.155.151.105:8080/health) — open. The `/ask` endpoint needs an `X-API-Key` header:
->
-> ```bash
-> curl -X POST http://104.155.151.105:8080/ask \
->   -H "Content-Type: application/json" -H "X-API-Key: <key>" \
->   -d '{"question":"¿Qué es el cold-start en el autoescalado de microservicios?"}'
-> ```
->
-> Deployed on a single GCE VM via docker-compose — see [Deployment](#deployment).
+> **Live demo:** the stack deploys to a single VM in one `vm-setup.sh` run (see
+> [Deployment](#deployment)). The demo VM is torn down between sessions to avoid idle
+> cloud cost, so there is no always-on URL — the screenshots below are from a live run.
 
 ## Demo
 
@@ -148,28 +142,32 @@ OLLAMA_MODEL=llama3.1:8b
 
 ## Deployment
 
-The full stack (`qdrant + typesense + redis + api`) runs on a single small VM via
+The full stack (`qdrant + typesense + redis + api`) runs on a single VM via
 docker-compose — backends are stateful, so this is simpler and cheaper than splitting
 the API onto a serverless runtime with three separately-hosted databases.
 
+[`deploy/vm-setup.sh`](deploy/vm-setup.sh) installs Docker, builds the stack and ingests
+`data/raw/`. On a fresh Debian/Ubuntu Compute Engine VM:
+
 ```bash
-# On a fresh Debian/Ubuntu Compute Engine VM:
-REPO_URL=https://github.com/<you>/<repo>.git ./deploy/vm-setup.sh
-# First run creates .env and stops — edit it, then re-run to build, start and ingest.
+# This repo is private, so it can't be cloned anonymously — copy the project to the
+# VM (gcloud compute scp of a tarball) or run `gh auth login` first, then from inside
+# the checkout:
+./deploy/vm-setup.sh
+# First run scaffolds .env and stops — edit it, then re-run to build, start and ingest.
 ```
 
-[`deploy/vm-setup.sh`](deploy/vm-setup.sh) installs Docker, brings the stack up, and
-ingests `data/raw/`. Notes:
+Notes:
 
-- The `api` service builds from the [Dockerfile](Dockerfile) and is wired into
-  `docker-compose.yml`; service-name env vars (`QDRANT_URL=http://qdrant:6333`, etc.)
-  override the localhost defaults.
+- The `api` service builds from the [Dockerfile](Dockerfile); service-name env vars
+  (`QDRANT_URL=http://qdrant:6333`, etc.) override the localhost defaults.
 - Observability uses **Langfuse Cloud** (free tier) — set `LANGFUSE_PUBLIC_KEY` /
-  `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` in `.env`. Nothing extra runs on the VM;
-  leave the keys blank to disable tracing entirely.
-- On a 2GB **e2-small** (~$13/mo) set `EMBEDDING_BACKEND=google` to avoid loading the
-  ~2GB local BGE-M3 model. For dev/prod parity with BGE-M3, use an **e2-medium** (~$27/mo).
+  `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` in `.env`, or leave them blank to disable tracing.
+- Embeddings run locally (BGE-M3, ~2.3 GB resident) — size the VM with **≥4 GB RAM**
+  (`e2-medium`, or `e2-standard-2` for headroom during ingest).
 - Open TCP `8080` in the GCP firewall and set a real `API_KEY` (not `changeme`).
+- The demo VM is deleted between sessions to avoid idle cost; redeploy is one
+  `vm-setup.sh` run.
 
 ## Key design decisions
 

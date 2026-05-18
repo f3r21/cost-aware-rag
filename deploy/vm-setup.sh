@@ -2,19 +2,19 @@
 #
 # vm-setup.sh — provision a single Compute Engine VM (Debian/Ubuntu) to run the
 # cost-aware RAG stack via docker-compose: qdrant + typesense + redis + api.
-#
-# Langfuse stays a local-dev tool (it lives behind the "observability" compose
-# profile and is NOT started here) to keep the VM footprint small.
+# Observability is Langfuse Cloud (configured via .env), so nothing extra runs here.
 #
 # Idempotent: safe to re-run. Installs Docker only if missing, refreshes the
 # repo, and (re)starts the stack.
 #
-# Usage (on the VM):
-#   REPO_URL=https://github.com/<you>/<repo>.git ./deploy/vm-setup.sh
+# Usage (on the VM) — this repo is private, so pick one:
+#   - copy the project to the VM (e.g. `gcloud compute scp` a tarball) and run
+#     `./deploy/vm-setup.sh` from inside the checkout; or
+#   - `gh auth login` on the VM, then `REPO_URL=<repo-url> ./deploy/vm-setup.sh`.
 #
 # Env vars:
-#   REPO_URL   git URL to clone if the repo is not already present (optional
-#              when the script is run from inside an existing checkout)
+#   REPO_URL   git URL to clone when no checkout is present. For a private repo
+#              this must be an authenticated URL or git creds must be set up.
 #   APP_DIR    install location (default: $HOME/rag-app)
 set -euo pipefail
 
