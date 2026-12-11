@@ -7,14 +7,12 @@
 # Idempotent: safe to re-run. Installs Docker only if missing, refreshes the
 # repo, and (re)starts the stack.
 #
-# Usage (on the VM) — this repo is private, so pick one:
-#   - copy the project to the VM (e.g. `gcloud compute scp` a tarball) and run
-#     `./deploy/vm-setup.sh` from inside the checkout; or
-#   - `gh auth login` on the VM, then `REPO_URL=<repo-url> ./deploy/vm-setup.sh`.
+# Usage (on the VM), either:
+#   - `git clone` the repo and run `./deploy/vm-setup.sh` from inside the checkout; or
+#   - `REPO_URL=https://github.com/f3r21/cost-aware-rag.git ./deploy/vm-setup.sh`.
 #
 # Env vars:
-#   REPO_URL   git URL to clone when no checkout is present. For a private repo
-#              this must be an authenticated URL or git creds must be set up.
+#   REPO_URL   git URL to clone when no checkout is present.
 #   APP_DIR    install location (default: $HOME/rag-app)
 set -euo pipefail
 
