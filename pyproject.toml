@@ -5,7 +5,7 @@ description = "Production-style RAG with Qdrant + Typesense, dual embeddings, ci
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [
-    { name = "Fernando Ramirez", email = "f3r21@icloud.com" }
+    { name = "Fernando Ramirez", email = "31838677+f3r21@users.noreply.github.com" }
 ]
 dependencies = [
     # Core
