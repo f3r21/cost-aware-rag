@@ -4,7 +4,6 @@ from langchain_core.language_models import BaseChatModel
 
 from src.config import get_settings
 
-
 _DEFAULT_MODEL_BY_PROVIDER = {
     "google": "gemini-2.0-flash",
     "openai": "gpt-4o-mini",

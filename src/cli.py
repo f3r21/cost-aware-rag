@@ -111,7 +111,7 @@ def benchmark(
 
         if httpx.get(f"{settings.ollama_base_url}/api/tags", timeout=1.0).status_code == 200:
             available.append(("ollama", settings.ollama_model))
-    except Exception:
+    except Exception:  # noqa: BLE001 - Ollama unreachable just means it is not benchmarked
         pass
 
     if not available:

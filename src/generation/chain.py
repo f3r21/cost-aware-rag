@@ -57,9 +57,7 @@ def _ask_uncached(question: str) -> dict:
     context = _format_context(docs)
     t_retrieval = time.perf_counter() - t0
 
-    prompt = ChatPromptTemplate.from_messages(
-        [("system", SYSTEM_PROMPT), ("user", USER_TEMPLATE)]
-    )
+    prompt = ChatPromptTemplate.from_messages([("system", SYSTEM_PROMPT), ("user", USER_TEMPLATE)])
     llm = get_llm()
     callbacks = get_callbacks()
     t1 = time.perf_counter()
