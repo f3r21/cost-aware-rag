@@ -22,8 +22,8 @@ api:
 	uv run uvicorn src.api.main:app --reload --port 8080
 
 lint:
-	uv run ruff check src
-	uv run ruff format --check src
+	uv run ruff check src tests
+	uv run ruff format --check src tests
 
 test:
 	uv run pytest -q

@@ -85,6 +85,9 @@ ignore = ["E501"]
 # Typer declares CLI options via call defaults by design.
 extend-immutable-calls = ["typer.Argument", "typer.Option"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
